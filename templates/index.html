@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>House Price Prediction</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #b8e1fa, #e8f6ff, #b6dcf4);
+    min-height: 100vh;
+}
+
+/* Main heading */
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 42px;
+    color: #12396f;
+    margin: 0;
+    font-weight: bold;
+}
+
+.header h2 {
+    font-size: 30px;
+    color: #16a34a;
+    margin: 5px 0;
+}
+
+/* Main dashboard */
+
+.main-container {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 42% 58%;
+    gap: 20px;
+    align-items: center;
+}
+
+/* Left illustration section */
+
+.illustration {
+    position: relative;
+    min-height: 580px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(#a9dcfb, #e1f5ff 65%, #8ed4ed);
+}
+
+.skyline {
+    position: absolute;
+    bottom: 42%;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    opacity: .65;
+}
+
+.building {
+    background: linear-gradient(90deg, #65b6e7, #c1e8ff);
+    border: 2px solid #a5d9f8;
+    width: 13%;
+    height: 65%;
+    border-radius: 5px 5px 0 0;
+}
+
+.building:nth-child(2) {
+    height: 90%;
+}
+
+.building:nth-child(3) {
+    height: 55%;
+}
+
+.building:nth-child(4) {
+    height: 80%;
+}
+
+.building:nth-child(5) {
+    height: 70%;
+}
+
+.house-art {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 10px;
+    margin-top: 90px;
+}
+
+.house-art svg {
+    width: 100%;
+    height: auto;
+}
+
+.ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 13%;
+    background: linear-gradient(#a4e7a2, #45b86b);
+}
+
+.pool {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 6%;
+    background: #75d4f4;
+    opacity: .8;
+}
+
+/* Right form panel */
+
+.dashboard {
+    background: rgba(255,255,255,.97);
+    border-radius: 24px;
+    padding: 25px;
+    box-shadow: 0 8px 30px rgba(35, 90, 140, .2);
+    border: 2px solid #d3eaff;
+}
+
+.dashboard h3 {
+    font-size: 25px;
+    color: #123e7b;
+    margin: 0 0 20px;
+    border-bottom: 3px solid #a6d7ff;
+    padding-bottom: 12px;
+}
+
+/* Input grid */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #0753a0;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 39px;
+    padding: 8px 12px;
+    border: 1.5px solid #91c6ff;
+    border-radius: 9px;
+    background: #e5f2ff;
+    color: #234a75;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border: 2px solid #2588e8;
+    background: white;
+}
+
+/* Predict button */
+
+.predict-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #0ca64b;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.predict-btn:hover {
+    background: #07853a;
+}
+
+/* Prediction result */
+
+.result {
+    margin-top: 15px;
+    padding: 15px;
+    background: #d8f5df;
+    border: 2px solid #a9e5b9;
+    border-radius: 12px;
+    color: #12652c;
+    text-align: center;
+    font-size: 21px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    margin-top: 15px;
+    padding: 12px;
+    background: #ffe4e4;
+    color: #b42318;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+
+    .illustration {
+        min-height: 350px;
+    }
+
+    .header h1 {
+        font-size: 30px;
+    }
+
+    .header h2 {
+        font-size: 23px;
+    }
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>House Price Prediction</h1>
+    <h2>using Machine Learning</h2>
+</div>
+
+<div class="main-container">
+
+    <!-- LEFT HOUSE ILLUSTRATION -->
+
+    <div class="illustration">
+
+        <div class="skyline">
+            <div class="building"></div>
+            <div class="building"></div>
+            <div class="building"></div>
+            <div class="building"></div>
+            <div class="building"></div>
+        </div>
+
+        <div class="ground"></div>
+        <div class="pool"></div>
+
+        <div class="house-art">
+
+            <svg viewBox="0 0 500 400"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <!-- House shadow -->
+                <ellipse cx="250" cy="365"
+                         rx="220" ry="20"
+                         fill="#438d61"/>
+
+                <!-- Main house -->
+                <rect x="85" y="170"
+                      width="330" height="180"
+                      fill="#ffffff"
+                      stroke="#a9c8df"
+                      stroke-width="5"/>
+
+                <!-- Roof -->
+                <polygon points="55,180 250,35 450,180"
+                         fill="#0876c9"
+                         stroke="#064b90"
+                         stroke-width="8"/>
+
+                <polygon points="90,175 250,60 410,175"
+                         fill="#e9f6ff"/>
+
+                <!-- Front roof -->
+                <polygon points="45,190 170,110 300,190"
+                         fill="#087acb"
+                         stroke="#075292"
+                         stroke-width="7"/>
+
+                <!-- Roof lines -->
+                <path d="M65 183 L170 120 L280 183"
+                      fill="none"
+                      stroke="#64c5ff"
+                      stroke-width="7"/>
+
+                <!-- Windows -->
+                <rect x="120" y="210"
+                      width="75" height="85"
+                      fill="#8edaff"
+                      stroke="#075a9d"
+                      stroke-width="7"/>
+
+                <line x1="157" y1="210" x2="157" y2="295"
+                      stroke="#ffffff" stroke-width="5"/>
+
+                <line x1="120" y1="252" x2="195" y2="252"
+                      stroke="#ffffff" stroke-width="5"/>
+
+                <rect x="290" y="205"
+                      width="85" height="90"
+                      fill="#80d4ff"
+                      stroke="#075a9d"
+                      stroke-width="7"/>
+
+                <line x1="332" y1="205" x2="332" y2="295"
+                      stroke="#ffffff" stroke-width="5"/>
+
+                <line x1="290" y1="250" x2="375" y2="250"
+                      stroke="#ffffff" stroke-width="5"/>
+
+                <!-- Door -->
+                <rect x="220" y="260"
+                      width="55" height="90"
+                      fill="#b87539"
+                      stroke="#70421e"
+                      stroke-width="5"/>
+
+                <circle cx="264" cy="307" r="4"
+                        fill="#ffdf80"/>
+
+                <!-- Garage -->
+                <rect x="85" y="300"
+                      width="100" height="50"
+                      fill="#d8eafa"
+                      stroke="#075a9d"
+                      stroke-width="4"/>
+
+                <path d="M90 310 H180 M90 320 H180
+                         M90 330 H180 M90 340 H180"
+                      stroke="#7da9ce"
+                      stroke-width="3"/>
+
+                <!-- Trees -->
+                <rect x="35" y="295" width="12" height="65"
+                      fill="#87552e"/>
+
+                <circle cx="40" cy="280" r="35"
+                        fill="#39a94d"/>
+
+                <circle cx="20" cy="295" r="22"
+                        fill="#5cc85b"/>
+
+                <rect x="425" y="310" width="12" height="55"
+                      fill="#87552e"/>
+
+                <circle cx="430" cy="290" r="30"
+                        fill="#36a84b"/>
+
+            </svg>
+
+        </div>
+    </div>
+
+
+    <!-- RIGHT INPUT DASHBOARD -->
+
+    <div class="dashboard">
+
+        <h3>House Details</h3>
+
+        <form action="/predict" method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Bedrooms</label>
+                    <input type="number" step="any"
+                           name="bedrooms" placeholder="Enter bedrooms"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Bathrooms</label>
+                    <input type="number" step="any"
+                           name="bathrooms" placeholder="Enter bathrooms"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sqft Living</label>
+                    <input type="number" step="any"
+                           name="sqft_living" placeholder="Enter sqft_living"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sqft Lot</label>
+                    <input type="number" step="any"
+                           name="sqft_lot" placeholder="Enter sqft_lot"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Floors</label>
+                    <input type="number" step="any"
+                           name="floors" placeholder="Enter floors"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Waterfront</label>
+                    <input type="number" min="0" max="1"
+                           name="waterfront" placeholder="0 or 1"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>View</label>
+                    <input type="number"
+                           name="view" placeholder="Enter view"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Condition</label>
+                    <input type="number"
+                           name="condition" placeholder="Enter condition"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sqft Above</label>
+                    <input type="number"
+                           name="sqft_above" placeholder="Enter sqft_above"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sqft Basement</label>
+                    <input type="number"
+                           name="sqft_basement" placeholder="Enter sqft_basement"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Year Built</label>
+                    <input type="number"
+                           name="yr_built" placeholder="Enter yr_built"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Year Renovated</label>
+                    <input type="number"
+                           name="yr_renovated" placeholder="Enter yr_renovated"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>City</label>
+
+                    <select name="city" required>
+                        <option value="">Select city</option>
+                        <option value="0">Shoreline</option>
+                        <option value="1">Seattle</option>
+                        <option value="2">Kent</option>
+                        <option value="3">Bellevue</option>
+                        <option value="4">Redmond</option>
+                        <option value="5">Maple Valley</option>
+                        <option value="6">North Bend</option>
+                        <option value="7">Lake Forest Park</option>
+                        <option value="8">Sammamish</option>
+                        <option value="9">Auburn</option>
+                        <option value="10">Des Moines</option>
+                        <option value="11">Bothell</option>
+                        <option value="12">Federal Way</option>
+                        <option value="13">Kirkland</option>
+                        <option value="14">Issaquah</option>
+                        <option value="15">Woodinville</option>
+                        <option value="16">Normandy Park</option>
+                        <option value="17">Fall City</option>
+                        <option value="18">Renton</option>
+                        <option value="19">Carnation</option>
+                        <option value="20">Snoqualmie</option>
+                        <option value="21">Duvall</option>
+                        <option value="22">Burien</option>
+                        <option value="23">Covington</option>
+                        <option value="24">Inglewood-Finn Hill</option>
+                        <option value="25">Kenmore</option>
+                        <option value="26">Newcastle</option>
+                        <option value="27">Mercer Island</option>
+                        <option value="28">Black Diamond</option>
+                        <option value="29">Ravensdale</option>
+                        <option value="30">Clyde Hill</option>
+                        <option value="31">Algona</option>
+                        <option value="32">Skykomish</option>
+                        <option value="33">Tukwila</option>
+                        <option value="34">Vashon</option>
+                        <option value="35">Yarrow Point</option>
+                        <option value="36">SeaTac</option>
+                        <option value="37">Medina</option>
+                        <option value="38">Enumclaw</option>
+                        <option value="39">Snoqualmie Pass</option>
+                        <option value="40">Pacific</option>
+                        <option value="41">Beaux Arts Village</option>
+                        <option value="42">Preston</option>
+                        <option value="43">Milton</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Country</label>
+
+                    <select name="country" required>
+                        <option value="">Select country</option>
+                        <option value="0">USA</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="predict-btn">
+                Predict Price
+            </button>
+
+        </form>
+
+        {% if prediction_text %}
+        <div class="result">
+            {{ prediction_text }}
+        </div>
+        {% endif %}
+
+        {% if error_text %}
+        <div class="error">
+            {{ error_text }}
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
